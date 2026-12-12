@@ -88,6 +88,10 @@ h2{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-
 .back{align-self:flex-start;min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px 0 2px;background:transparent;border:0;color:var(--ink);font-size:15px;font-weight:600;margin:-10px 0 -6px}
 .accessbar{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;background:#E8F0FB;color:#1F3A68;border:1.5px solid #B9CDEB;border-radius:12px;font-size:14px;line-height:1.4;margin-bottom:12px}
 .accessbar b{display:block;font-size:14px;margin-bottom:2px}
+.impbar{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;background:#FBEBD0;color:#6B4300;border:1.5px solid #EFCB8C;border-radius:12px;font-size:14px;line-height:1.4;margin-bottom:12px}
+.impbar b{display:block;font-size:14px;margin-bottom:4px}
+.impbar ul{margin:0;padding-left:18px}
+.impbar li{margin:2px 0}
 .pickbar{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;background:#FDE8E6;color:#B42318;border:1.5px solid #F2B8B1;border-radius:12px;font-size:14px;font-weight:700;line-height:1.35}
 .pickbar small{display:block;font-weight:500;font-size:13px;margin-top:2px}
 .warn-chip.red{background:#FDE8E6;color:#B42318}
@@ -202,6 +206,7 @@ h2{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-
       <span id="j-crew" style="display:contents"></span>
     </div>
 
+    <div class="impbar" id="j-imp" hidden><span aria-hidden="true">⚠️</span><span><b id="j-imp-h"></b><ul id="j-imp-t"></ul></span></div>
     <div class="accessbar" id="j-access" hidden><span aria-hidden="true">🔑</span><span><b id="j-access-h"></b><span id="j-access-t"></span></span></div>
     <div class="pickbar" id="j-pick" hidden><span aria-hidden="true">📦</span><span id="j-pick-t"></span></div>
 
@@ -344,7 +349,7 @@ function go(room,push=true){
   if(push)history.pushState({room},'',room>=0?'#room-'+(room+1):'#');
   render(); window.scrollTo(0,0);
 }
-document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.lang;save();render();renderLB();}));
+document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.lang;save();setupJob();render();renderLB();}));
 $('room-list').addEventListener('click',e=>{const b=e.target.closest('.room');if(b)go(+b.dataset.i);});
 $('back').addEventListener('click',()=>go(-1));
 $('prev').addEventListener('click',()=>go(S.room-1));
@@ -378,6 +383,9 @@ function setupJob(){
   $('j-name').textContent=JOB.client;
   $('j-addr').textContent=JOB.address;$('j-city').textContent=JOB.city;
   $('j-maps').href='https://maps.google.com/?q='+encodeURIComponent(JOB.address+', '+JOB.city);
+  {const im=JOB.important||[];$('j-imp').hidden=!im.length;
+   if(im.length){$('j-imp-h').textContent={en:'Important',es:'Importante',pt:'Importante'}[S.lang];
+    const ul=$('j-imp-t');ul.innerHTML='';im.forEach(x=>{const li=document.createElement('li');li.textContent=p(x);ul.appendChild(li);});}}
   $('j-access').hidden=!JOB.access;
   if(JOB.access){$('j-access-h').textContent={en:'How to get in',es:'Cómo entrar',pt:'Como entrar'}[S.lang];$('j-access-t').textContent=p(JOB.access);}
   $('j-tel').style.display=JOB.phone?'':'none';
